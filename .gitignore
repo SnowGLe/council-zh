@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 本地配置（含密钥，永不入库）
+config.yaml
+config.yml
+config.json
+config.smoke.json
+
+# 运行产物
+council_result_*.json
+council_mock_*.json
+_council_summary.md
+_council_alert.json
+manual/

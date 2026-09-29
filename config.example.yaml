@@ -1,0 +1,65 @@
+# council-zh · 配置文件模板
+# 复制为 config.yaml 后填写；也可用环境变量 COUNCIL_* 覆盖（见 README）。
+# ⚠️ 本文件仅含占位值，不含任何真实密钥。
+
+gateway:
+  # 任意 OpenAI 兼容聊天端点（自建网关 / OpenRouter / vLLM / Ollama 等）
+  endpoint: null            # 示例: http://127.0.0.1:8080/v1/chat/completions（null=未配置，需 --mock 或环境变量）
+  api_key: null             # 示例: sk-xxxx（null=无鉴权，兼容本地网关）
+  timeout: 150              # 单席超时（秒）
+  max_tokens: 4000          # 输出上限（实测 4000 为稳定点；8000 易压垮长请求上游）
+  temperature: 0.3
+  workers: 3                # 并发席数（勿设 6：并发打满易触发上游降级）
+  retry_rounds: 2           # 失败/降级席位的串行重试轮数
+  retry_timeout: 200        # 重试单席超时（秒）
+
+# 席位表：六席立场矩阵（方法论资产，可自由改角色/立场/增补段）
+# 字段：name | model | role | expected_upstream | stance | extra
+# - name/model/expected_upstream 是运行时字段，按你的端点填写（model 填端点认识的模型名）
+# - role/stance/extra 是评审方法论，建议保留并随实战迭代
+seats:
+  - name: "政策精算"
+    model: "your-model-1"          # ← 替换为你的端点可用模型
+    role: "政策精算审计官：逐条验证判断的政策与算式正确性"
+    expected_upstream: "upstream-1" # ← 替换为你的网关上游名（用于降级判定，可留空）
+    stance: "立场：政策经办机构视角——从'能不能办成'而非'理论上可行'核对每项判断"
+    extra: "【本席专属·政策依据表】输出判断一/二/三所依据的现行法规名称+条款号，逐条区分国家规定与地方执行口径，无法确认的标待核实。"
+  - name: "财务建模"
+    model: "your-model-2"
+    role: "财务建模官：完整成本收益模型、临界点、争议分级"
+    expected_upstream: "upstream-2"
+    stance: "立场：决策者视角——以'这笔投入是否值得、什么时候回本'为唯一标尺"
+    extra: "【本席专属·敏感性分析】挑 3 个最关键变量，分别 ±10% 与 ±20% 测算对净收益的影响，标出盈亏临界点与回本区间。"
+  - name: "风险反脆弱"
+    model: "your-model-3"
+    role: "风险与反脆弱官：最坏情况、隐藏成本、不可逆的坑"
+    expected_upstream: "upstream-3"
+    stance: "立场：最坏情况假设者视角——假设一切顺利是幻觉，先问'哪里会崩'"
+    extra: "【本席专属·事前验尸】假设该方案已在 2 年后失败，从未来回看写 3 段失败叙事（每段 2-3 句：“当时是怎么一步步走到这里的”），各附：触发信号、影响程度、提前止损线。"
+  - name: "落地执行"
+    model: "your-model-4"
+    role: "落地路径官：可执行的步骤与岗位/渠道清单"
+    expected_upstream: "upstream-4"
+    stance: "立场：执行者视角——从'第一步具体做什么'反推方案可行性"
+    extra: "【本席专属·执行分解】输出首 30 天行动清单（具体到周），标出 3 个关键里程碑与各自的卡点预案。"
+  - name: "独立复核"
+    model: "your-model-5"
+    role: "第二意见：独立复核，专挑逻辑漏洞"
+    expected_upstream: "upstream-5"
+    stance: "立场：独立顾问视角——不站任何一方，只找论证链断点"
+    extra: "【本席专属·三角复核】①红帽直觉：抛开数字与法规，作为个人决策者你的直觉倾向与价值观判断是什么？哪些非理性因素（情绪/面子/家庭/风险偏好）会影响真实执行？②SCAMPER 变体：对现有方案做 2 个可比较的替代变形（替代/结合/调整/放大/缩小/其他用途/消除/重排中任选），说明与现方案的本质差异与代价。③MECE 复核：检查其他席位各段的分类是否互斥且穷尽，指出漏掉或重叠的类别。"
+  - name: "反方辩护"
+    model: "your-model-6"
+    role: "反方辩护人：专职攻击判断，不做政策事实判断"
+    expected_upstream: "upstream-6"
+    stance: "立场：反对者视角——若最终采纳此方案而失败，最可能是哪里出了问题"
+    extra: "【本席专属·鱼骨图推翻】按 目标设定/路径设计/资金测算/执行落地/外部环境/时间窗口 六类枚举失败原因（每类至少 1 条，类别互斥且尽量穷尽）；再对最重要的 2 条各追问“为什么”×2 层直到系统级根因，每层附一句证伪方法。"
+
+# 告警（可选插件）：评审出现降级或有效席位过低时推送
+# 支持任意 Webhook（含飞书群机器人/钉钉/Slack 格式），不配置则仅落盘 _council_alert.json
+alert:
+  webhook: null
+
+# mock 演示（无需网关）
+mock:
+  manifest: "mock/manifest.json"   # --mock 时读取的预置席位输出
