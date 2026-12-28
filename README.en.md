@@ -1,5 +1,7 @@
 # council-zh · Multi-Model Council for Personal Decisions (CLI)
 
+**v2.4.0** (2026-12-28) · [Changelog](CHANGELOG.md) · Python ≥ 3.9
+
 > Cross-examine your important personal decisions (insurance / social security / career / large purchases / business judgment) across multiple LLM seats with different perspectives, then converge manually.
 > **Zero third-party dependencies · Any OpenAI-compatible endpoint · Works without any API via `--mock`**
 
@@ -84,8 +86,9 @@ Recommended: `workers=3` (never 6 — saturating concurrency triggers upstream d
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v   # 24 tests, stdlib only, ~0.1s
+python -m unittest discover -s tests -v   # 26 tests, stdlib only, <1s
 python council.py --mock                  # offline end-to-end demo
+python council.py --version               # prints: council-zh 2.4.0
 ```
 
 ## Security

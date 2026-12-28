@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""council-zh · 中文多模型议政厅执行器（开源版 P0）
+"""council-zh · 中文多模型议政厅执行器（v2.4.0）
 
 由个人多模型评审系统去个人化重构（v1.6 → 开源版）：
 - 零第三方依赖：纯标准库 + urllib（Python >= 3.9）
@@ -16,6 +16,8 @@
 """
 import argparse, json, os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
+
+__version__ = "2.4.0"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -1198,6 +1200,7 @@ def _write_summary(results, out, reviews=None, debates=None, lifecycle=None,
 
 def main():
     ap = argparse.ArgumentParser(description="council-zh · 中文多模型议政厅（多模型交叉评审）")
+    ap.add_argument("--version", action="version", version=f"council-zh {__version__}")
     ap.add_argument("--case", help="脱敏背景材料文件（--mock 时可选）")
     ap.add_argument("--judge", help="已形成的判断 J1..Jn 文件（--mock 时可选）")
     ap.add_argument("--out", default="", help="结果 JSON 输出路径（默认当前目录）")

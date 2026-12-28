@@ -1,5 +1,7 @@
 # council-zh · 中文多模型议政厅
 
+**v2.4.0**（2026-12-28） · [更新日志 CHANGELOG.md](CHANGELOG.md) · Python ≥ 3.9
+
 > 多模型交叉评审 CLI：把你的个人重要决策（保险/社保/职业/大额支出/经营判断）交给多个 LLM 席位从不同角度独立评审，再人工收敛。
 > **零第三方依赖 · 任意 OpenAI 兼容端点 · 无网关也可演示（--mock）**
 > English: [README.en.md](README.en.md)
@@ -25,6 +27,8 @@
 python council.py --mock                            # 完整演示（六帽/分歧/封驳/生命周期）
 python council.py --mock --review-round             # 再加匿名互评轮演示
 python council.py --mock --debate                   # 再加对抗轮演示（封驳项二轮交锋，纯本地不联网）
+python council.py --version                         # 查看版本号（council-zh 2.4.0）
+python -m unittest discover -s tests -v             # 26 个单测，纯标准库，<1s
 ```
 
 ## 真实评审（配置任意 OpenAI 兼容端点）
