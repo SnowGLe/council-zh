@@ -24,6 +24,7 @@
 ```bash
 python council.py --mock                            # 完整演示（六帽/分歧/封驳/生命周期）
 python council.py --mock --review-round             # 再加匿名互评轮演示
+python council.py --mock --debate                   # 再加对抗轮演示（封驳项二轮交锋，纯本地不联网）
 ```
 
 ## 真实评审（配置任意 OpenAI 兼容端点）
@@ -69,7 +70,21 @@ python council.py --case case.md --judge judge.md
 | `COUNCIL_GW` | 网关端点（OpenAI 兼容 /v1/chat/completions） |
 | `COUNCIL_API_KEY` | 可选 Bearer key |
 | `COUNCIL_TIMEOUT` / `COUNCIL_MAX_TOKENS` / `COUNCIL_WORKERS` / `COUNCIL_RETRY_ROUNDS` | 运行时参数 |
-| `COUNCIL_ALERT_WEBHOOK` | 告警 webhook（降级/有效席位过低时推送，任意兼容格式） |
+| `COUNCIL_OLLAMA_ENDPOINT` / `COUNCIL_OLLAMA_MODEL` / `COUNCIL_OLLAMA_KEY` | L2 本地 Ollama 旁路（主链失败/低质时同框架席换端点重试） |
+| `COUNCIL_POOL_KEY` | 8317 免费池 key（未配置时探活记 no_key，不进自动选链） |
+| `COUNCIL_MIN_CHARS` | 质量门最短字数阈值（默认 40） |
+| `COUNCIL_ALERT_WEBHOOK` | 告警 webhook（降级/合格席位过低时推送，任意兼容格式） |
+
+配置文件：`config.yaml` 的 `fallback` 段可设置上述兜底参数（`enable_ollama / ollama_endpoint / ollama_api_key / ollama_model / pool_endpoint / pool_api_key / min_chars / cn_ratio_min / probe_timeout`）；合并为字段级浅覆盖，文件未出现的字段保留内置默认，环境变量优先于配置文件。
+
+### 可靠性降级链（R37）
+
+评审前先跑三通道探活矩阵（主网关 / 8317 / 本地 Ollama），按可达性自动选链：
+**主网关 → 本地 Ollama 同框架席 → 人工席 → 保底缺口报告**。
+
+- 每席记录 `via`（primary / ollama / manual / fallback）、`upstream`、`quality`、延迟；低质席不进共识/互评/对抗。
+- 质量门拦截空正文、过短、英文占比高、元讨论复述、无限重复；缺段与截断仅 warn 标红提示。
+- 全部不可达时仍落结构化保底报告：探活矩阵、材料原样、"未采信任何模型判断"声明、待补动作；不生成新结论、不补编数字。
 
 参数建议：`workers=3`（勿设 6，并发打满易触发上游降级）、`max_tokens=4000`（8000 易压垮长请求上游）。
 
@@ -85,10 +100,12 @@ python council.py --case case.md --judge judge.md
 - [x] F2 证据锚点：输出规范强制每条纠正带 〔ref: 条款号|URL|文件锚点〕；摘要自动生成「证据锚点核验」表（锚点数/无锚点纠正提示）
 - [x] F3 分歧表：摘要新增「分歧表」，各席可行性结论 + 🔴必核/🟡先推进项逐席汇总——人工只盯分歧行收敛
 - [x] F4 clipboard 人工席：`--manual-seat` 生成提示文件、跳过 API；`--import-manual` 读回网页旗舰模型回复入席（无 API 用户也可参与评审）
-- [ ] F5 真实网关 CI 冒烟
+- [x] F5 对抗轮：`--debate`（只对 🔴 封驳 / 🟡 需复核 判断项开二轮交锋，攻击=反方辩护、回应=政策精算+落地执行，`--debate-reply-seats` 可改、轮次上限 2；每条交锋必带 〔ref: ...〕，无锚点标「无锚点，待核」且不计入共识；结果落 JSON `debate_round` 字段 + 摘要「对抗轮」一节，给出 `counter_unresolved / pro_rebutted / partial` 收口判定与「是否须人工核实」；`--mock` 下为纯本地 dry-run，不发起任何网络请求）
+- [ ] F5 真实网关 CI 冒烟（对抗轮已用本地假网关双分支验证，尚缺真实上游链路冒烟）
+- [x] R37 可靠性加固：L0 三通道探活矩阵与自动选链；L1 输出质量门禁 + 合格席/合格来源单独计数；L2 主链→Ollama 同框架席→人工席降级；L3 全挂保底缺口报告（不崩、不编结论）
 
 ## 说明
 
-- 本项目从个人使用的多模型评审系统去个人化而来；由个人维护，按需演进。
-- License：待定（作者确认后补充）。
+- 由个人多模型评审系统去个人化而来；由个人维护，按需演进。
+- License：MIT（见 LICENSE）。
 - 语言：中文（方法论场景面向中文个人决策；欢迎英文 issue）。

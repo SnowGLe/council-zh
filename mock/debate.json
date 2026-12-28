@@ -1,0 +1,15 @@
+{
+ "note": "F5 对抗轮 mock 数据：仅供 --mock dry-run 验证结构（不接网关、不产生任何网络请求）。anchor 为占位串，不是真实证据；真实评审必须由各席输出自带 〔ref: ...〕。",
+ "judgements": {
+  "J1": {
+   "counter_anchor": "mock/debate.json#J1-轻症多次赔条款限制",
+   "pro_anchor": "mock/debate.json#J1-条款原文第2.3条",
+   "pro_note": "部分接受：轻症多次赔确有等待期限制，原判断应改判为有条件成立"
+  },
+  "J2": {
+   "counter_anchor": "mock/debate.json#J2-总保费测算对比表",
+   "pro_anchor": "",
+   "pro_note": "不接受，但本轮拿不出可查锚点"
+  }
+ }
+}

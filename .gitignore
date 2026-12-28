@@ -8,9 +8,14 @@ config.yml
 config.json
 config.smoke.json
 
+# 备份文件
+*.bak
+*.bak-*
+
 # 运行产物
 council_result_*.json
 council_mock_*.json
+council_full_*.json
 _council_summary.md
 _council_alert.json
 manual/

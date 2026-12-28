@@ -13,6 +13,19 @@ gateway:
   retry_rounds: 2           # 失败/降级席位的串行重试轮数
   retry_timeout: 200        # 重试单席超时（秒）
 
+# 可靠性兜底（R37）：主网关不可达或输出低质时的降级链
+# 主网关 → 本地 Ollama 同框架席 → 人工席 → 保底缺口报告；全部 0 元、本机已有资源。
+fallback:
+  enable_ollama: true
+  ollama_endpoint: "http://127.0.0.1:11434/v1/chat/completions"
+  ollama_api_key: "ollama"        # 本地 Ollama 固定占位，非真实密钥；走环境变量可覆盖
+  ollama_model: "qwen2.5:7b"
+  pool_endpoint: "http://127.0.0.1:8317/v1/chat/completions"  # 8317 免费池（需 key，未配置时探活记 no_key）
+  pool_api_key: null
+  min_chars: 40                   # 质量门：短于该字数判 fail
+  cn_ratio_min: 0.5               # 质量门：中文占比低于该值判 fail（疑似英文思考链）
+  probe_timeout: 10              # 探活单通道超时（秒）
+
 # 席位表：六席立场矩阵（方法论资产，可自由改角色/立场/增补段）
 # 字段：name | model | role | expected_upstream | stance | extra
 # - name/model/expected_upstream 是运行时字段，按你的端点填写（model 填端点认识的模型名）

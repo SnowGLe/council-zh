@@ -61,7 +61,9 @@ All seats share one 5-section output skeleton (judgment-by-judgment / cost-benef
 - **F2 Evidence anchors** — output spec requires 〔ref: statute|URL|file anchor〕 per correction; summary auto-generates an anchor-verification table.
 - **F3 Divergence table** — summary lists each seat's feasibility verdict plus 🔴 must-verify / 🟡 may-proceed items; humans only need to stare at the divergence rows.
 - **F4 Clipboard human seat** — `--manual-seat` writes a prompt file and skips the API; paste it into any web flagship model; save the reply to `manual/<seat>.reply.md`; rerun with `--import-manual` to bring it into the review. No API = you can still participate.
-- **F5** Real-gateway CI smoke test (planned).
+- **F5 Debate round** — `--debate` opens a second-round exchange only for 🔴 rejected / 🟡 needs-review judgements (attacker: 反方辩护; responders: 政策精算 + 落地执行, `--debate-reply-seats`; max 2 rounds). Every exchange must carry 〔ref: ...〕, otherwise it is marked "no anchor, pending" and excluded from consensus. Results land in the `debate_round` JSON field plus a "Debate round" summary section with `counter_unresolved / pro_rebutted / partial` and a "needs human verification" flag. With `--mock` it is a fully local dry-run — no network calls.
+- **F5** Real-gateway CI smoke test (planned; debate round already verified against a local fake gateway in both outcome branches).
+- **R37 Reliability hardening** — L0 three-channel probe matrix (primary gateway / pool / local Ollama) with automatic chain selection; L1 output quality gate (empty / too short / too much English / meta-talk / infinite repetition → fail, excluded from consensus & peer review); L2 fallback chain (primary → local Ollama same-stance seat → manual seat → gap report); L3 guaranteed gap report when every channel is down (never crashes, never invents a verdict). Each seat records `via` / `quality` / `upstream` / latency; adoption threshold counts `qualified_seats` / `qualified_sources` (HTTP success does not count if the quality gate failed).
 
 ## Config env vars
 
@@ -70,9 +72,21 @@ All seats share one 5-section output skeleton (judgment-by-judgment / cost-benef
 | `COUNCIL_GW` | Endpoint (OpenAI-compatible /v1/chat/completions) |
 | `COUNCIL_API_KEY` | Optional Bearer key |
 | `COUNCIL_TIMEOUT` / `COUNCIL_MAX_TOKENS` / `COUNCIL_WORKERS` / `COUNCIL_RETRY_ROUNDS` | Runtime params |
+| `COUNCIL_OLLAMA_ENDPOINT` / `COUNCIL_OLLAMA_MODEL` / `COUNCIL_OLLAMA_KEY` | L2 local Ollama bypass (same stance, different endpoint) |
+| `COUNCIL_POOL_KEY` | Key for the optional pool endpoint (missing → probed as `no_key`, never auto-selected) |
+| `COUNCIL_MIN_CHARS` | Quality gate minimum length (default 40) |
 | `COUNCIL_ALERT_WEBHOOK` | Optional alert webhook on degradation / too-few-seats |
 
 Recommended: `workers=3` (never 6 — saturating concurrency triggers upstream degradation), `max_tokens=4000` (8000 crushes long-request upstreams).
+
+`config.yaml`'s `fallback` section can set the same knobs (`enable_ollama / ollama_endpoint / ollama_api_key / ollama_model / pool_endpoint / pool_api_key / min_chars / cn_ratio_min / probe_timeout`); merging is field-level shallow override, env vars win over the file.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v   # 24 tests, stdlib only, ~0.1s
+python council.py --mock                  # offline end-to-end demo
+```
 
 ## Security
 
@@ -86,7 +100,9 @@ Recommended: `workers=3` (never 6 — saturating concurrency triggers upstream d
 - [x] F2 evidence anchors
 - [x] F3 divergence table
 - [x] F4 clipboard human seat
+- [x] F5 debate round (`--debate`, mock dry-run supported)
 - [ ] F5 real-gateway CI smoke test
+- [x] R37 reliability hardening (probe matrix / quality gate / fallback chain / guaranteed gap report)
 
 ## Notes
 
